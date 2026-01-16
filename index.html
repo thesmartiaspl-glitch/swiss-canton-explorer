@@ -1,376 +1,455 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Swiss Canton Explorer</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #f5f5f5;
-            color: #333;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        
-        h1 {
-            font-size: 2.5em;
-            color: #d52b1e;
-            margin-bottom: 10px;
-        }
-        
-        .subtitle {
-            color: #666;
-            font-size: 1.1em;
-        }
-        
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 400px;
-            gap: 20px;
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        #map-container {
-            position: relative;
-            min-height: 500px;
-        }
-        
-        .canton-item {
-            padding: 15px;
-            margin: 8px 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: 2px solid transparent;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .canton-item:hover {
-            border-color: #d52b1e;
-            transform: translateX(5px);
-        }
-        
-        .canton-item.selected {
-            border-color: #d52b1e;
-            background: #fff5f5;
-        }
-        
-        .canton-item-name {
-            font-weight: 600;
-            font-size: 1.1em;
-        }
-        
-        .canton-item-gdp {
-            color: #666;
-            font-size: 0.9em;
-        }
-        
-        .info-panel {
-            padding: 20px;
-            background: #fafafa;
-            border-radius: 8px;
-            max-height: 600px;
-            overflow-y: auto;
-        }
-        
-        .canton-detail {
-            display: none;
-        }
-        
-        .canton-detail.active {
-            display: block;
-        }
-        
-        .canton-name {
-            font-size: 2em;
-            color: #d52b1e;
-            margin-bottom: 20px;
-            border-bottom: 3px solid #d52b1e;
-            padding-bottom: 10px;
-        }
-        
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .stat-card {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #d52b1e;
-        }
-        
-        .stat-label {
-            color: #666;
-            font-size: 0.85em;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 5px;
-        }
-        
-        .stat-value {
-            font-size: 1.5em;
-            font-weight: 700;
-            color: #333;
-        }
-        
-        .stat-card.full-width {
-            grid-column: 1 / -1;
-        }
-        
-        .instruction {
-            text-align: center;
-            color: #999;
-            font-style: italic;
-            padding: 40px 20px;
-        }
-        
-        .legend {
-            margin-top: 20px;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-        }
-        
-        .legend-title {
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #333;
-        }
-        
-        .legend-item {
-            display: flex;
-            align-items: center;
-            margin: 8px 0;
-            font-size: 0.9em;
-        }
-        
-        .legend-color {
-            width: 40px;
-            height: 20px;
-            margin-right: 10px;
-            border-radius: 3px;
-            border: 1px solid #ddd;
-        }
-        
-        .search-box {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-        }
-        
-        .search-box:focus {
-            outline: none;
-            border-color: #d52b1e;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiss Canton Explorer</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+    header { text-align: center; margin-bottom: 30px; }
+
+    h1 { font-size: 2.5em; color: #d52b1e; margin-bottom: 10px; }
+
+    .subtitle { color: #666; font-size: 1.1em; }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 20px;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    #map-container { position: relative; min-height: 500px; }
+
+    .search-box {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+    .search-box:focus { outline: none; border-color: #d52b1e; }
+
+    /* NEW: Swiss map container */
+    #swissMap {
+      width: 100%;
+      background: #fafafa;
+      border-radius: 10px;
+      border: 1px solid #eee;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    #swissMap svg { width: 100%; height: auto; display: block; }
+    .canton-shape {
+      cursor: pointer;
+      stroke: #ffffff;
+      stroke-width: 1;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .canton-shape:hover { filter: brightness(0.95); }
+    .canton-shape.selected {
+      stroke: #111;
+      stroke-width: 2;
+      filter: saturate(1.05);
+    }
+
+    .canton-item {
+      padding: 15px;
+      margin: 8px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canton-item:hover { border-color: #d52b1e; transform: translateX(5px); }
+
+    .canton-item.selected { border-color: #d52b1e; background: #fff5f5; }
+
+    .canton-item-name { font-weight: 600; font-size: 1.1em; }
+
+    .canton-item-gdp { color: #666; font-size: 0.9em; }
+
+    .info-panel {
+      padding: 20px;
+      background: #fafafa;
+      border-radius: 8px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .canton-detail { display: none; }
+    .canton-detail.active { display: block; }
+
+    .canton-name {
+      font-size: 2em;
+      color: #d52b1e;
+      margin-bottom: 20px;
+      border-bottom: 3px solid #d52b1e;
+      padding-bottom: 10px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #d52b1e;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 0.85em;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .stat-value { font-size: 1.5em; font-weight: 700; color: #333; }
+
+    .stat-card.full-width { grid-column: 1 / -1; }
+
+    .instruction {
+      text-align: center;
+      color: #999;
+      font-style: italic;
+      padding: 40px 20px;
+    }
+
+    .legend { margin-top: 20px; padding: 15px; background: white; border-radius: 8px; }
+
+    .legend-title { font-weight: 600; margin-bottom: 10px; color: #333; }
+
+    .legend-item { display: flex; align-items: center; margin: 8px 0; font-size: 0.9em; }
+
+    .legend-color {
+      width: 40px;
+      height: 20px;
+      margin-right: 10px;
+      border-radius: 3px;
+      border: 1px solid #ddd;
+    }
+  </style>
+
+  <!-- D3 + TopoJSON client (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 </head>
+
 <body>
-    <div class="container">
-        <header>
-            <h1>🇨🇭 Swiss Canton Explorer</h1>
-            <p class="subtitle">Explore economic and demographic data across Switzerland's 26 cantons</p>
-        </header>
-        
-        <div class="main-content">
-            <div id="map-container">
-                <input type="text" class="search-box" id="searchBox" placeholder="Search cantons...">
-                <div id="cantonList"></div>
-            </div>
-            
-            <div class="info-panel">
-                <div class="instruction">
-                    👈 Select a canton from the list to view detailed information
-                </div>
-                <div class="canton-detail" id="cantonDetail"></div>
-                
-                <div class="legend">
-                    <div class="legend-title">GDP per Capita (CHF)</div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #d73027"></div>
-                        <span>100,000+ (High)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #fc8d59"></div>
-                        <span>80,000 - 100,000</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #fee08b"></div>
-                        <span>70,000 - 80,000</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #d9ef8b"></div>
-                        <span>60,000 - 70,000</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #91cf60"></div>
-                        <span>50,000 - 60,000</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #1a9850"></div>
-                        <span>< 50,000 (Low)</span>
-                    </div>
-                </div>
-            </div>
+  <div class="container">
+    <header>
+      <h1>🇨🇭 Swiss Canton Explorer</h1>
+      <p class="subtitle">Explore economic and demographic data across Switzerland's 26 cantons</p>
+    </header>
+
+    <div class="main-content">
+      <div id="map-container">
+        <input type="text" class="search-box" id="searchBox" placeholder="Search cantons..." />
+
+        <!-- NEW: clickable canton map -->
+        <div id="swissMap" aria-label="Swiss cantons map"></div>
+
+        <div id="cantonList"></div>
+      </div>
+
+      <div class="info-panel">
+        <div class="instruction">👈 Select a canton from the list to view detailed information</div>
+        <div class="canton-detail" id="cantonDetail"></div>
+
+        <div class="legend">
+          <div class="legend-title">GDP per Capita (CHF)</div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #d73027"></div>
+            <span>100,000+ (High)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #fc8d59"></div>
+            <span>80,000 - 100,000</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #fee08b"></div>
+            <span>70,000 - 80,000</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #d9ef8b"></div>
+            <span>60,000 - 70,000</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #91cf60"></div>
+            <span>50,000 - 60,000</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #1a9850"></div>
+            <span>&lt; 50,000 (Low)</span>
+          </div>
         </div>
+      </div>
     </div>
-    
-    <script>
-        // Canton data with economic and demographic information
-        const cantonData = [
-            { code: 'ZH', name: 'Zürich', gdp: 92000, population: 1540000, unemployment: 3.2, salary: 7800, area: 1729 },
-            { code: 'BE', name: 'Bern', gdp: 68000, population: 1040000, unemployment: 2.8, salary: 6900, area: 5959 },
-            { code: 'LU', name: 'Luzern', gdp: 65000, population: 416000, unemployment: 2.5, salary: 6600, area: 1493 },
-            { code: 'UR', name: 'Uri', gdp: 58000, population: 37000, unemployment: 1.9, salary: 6200, area: 1077 },
-            { code: 'SZ', name: 'Schwyz', gdp: 78000, population: 162000, unemployment: 2.1, salary: 7200, area: 908 },
-            { code: 'OW', name: 'Obwalden', gdp: 61000, population: 38000, unemployment: 1.8, salary: 6300, area: 491 },
-            { code: 'NW', name: 'Nidwalden', gdp: 74000, population: 43000, unemployment: 1.7, salary: 6800, area: 276 },
-            { code: 'GL', name: 'Glarus', gdp: 62000, population: 41000, unemployment: 2.3, salary: 6400, area: 685 },
-            { code: 'ZG', name: 'Zug', gdp: 158000, population: 129000, unemployment: 2.0, salary: 8900, area: 239 },
-            { code: 'FR', name: 'Fribourg', gdp: 59000, population: 327000, unemployment: 3.5, salary: 6100, area: 1671 },
-            { code: 'SO', name: 'Solothurn', gdp: 64000, population: 279000, unemployment: 3.1, salary: 6500, area: 791 },
-            { code: 'BS', name: 'Basel-Stadt', gdp: 115000, population: 196000, unemployment: 3.8, salary: 8200, area: 37 },
-            { code: 'BL', name: 'Basel-Landschaft', gdp: 72000, population: 292000, unemployment: 3.2, salary: 7100, area: 518 },
-            { code: 'SH', name: 'Schaffhausen', gdp: 71000, population: 83000, unemployment: 2.9, salary: 6900, area: 298 },
-            { code: 'AR', name: 'Appenzell Ausserrhoden', gdp: 56000, population: 55000, unemployment: 2.4, salary: 6000, area: 243 },
-            { code: 'AI', name: 'Appenzell Innerrhoden', gdp: 54000, population: 16000, unemployment: 1.5, salary: 5900, area: 173 },
-            { code: 'SG', name: 'St. Gallen', gdp: 66000, population: 515000, unemployment: 2.7, salary: 6700, area: 2026 },
-            { code: 'GR', name: 'Graubünden', gdp: 63000, population: 200000, unemployment: 2.2, salary: 6400, area: 7105 },
-            { code: 'AG', name: 'Aargau', gdp: 69000, population: 695000, unemployment: 2.9, salary: 6800, area: 1404 },
-            { code: 'TG', name: 'Thurgau', gdp: 64000, population: 283000, unemployment: 2.6, salary: 6500, area: 991 },
-            { code: 'TI', name: 'Ticino', gdp: 67000, population: 351000, unemployment: 3.9, salary: 6200, area: 2812 },
-            { code: 'VD', name: 'Vaud', gdp: 74000, population: 815000, unemployment: 4.2, salary: 7000, area: 3212 },
-            { code: 'VS', name: 'Valais', gdp: 58000, population: 349000, unemployment: 3.3, salary: 5900, area: 5224 },
-            { code: 'NE', name: 'Neuchâtel', gdp: 65000, population: 177000, unemployment: 4.5, salary: 6400, area: 803 },
-            { code: 'GE', name: 'Genève', gdp: 102000, population: 508000, unemployment: 5.1, salary: 8100, area: 282 },
-            { code: 'JU', name: 'Jura', gdp: 55000, population: 74000, unemployment: 3.7, salary: 6000, area: 838 }
-        ];
+  </div>
 
-        // Sort by GDP descending
-        cantonData.sort((a, b) => b.gdp - a.gdp);
+  <script>
+    // Canton data with economic and demographic information
+    const cantonData = [
+      { code: 'ZH', name: 'Zürich', gdp: 92000, population: 1540000, unemployment: 3.2, salary: 7800, area: 1729 },
+      { code: 'BE', name: 'Bern', gdp: 68000, population: 1040000, unemployment: 2.8, salary: 6900, area: 5959 },
+      { code: 'LU', name: 'Luzern', gdp: 65000, population: 416000, unemployment: 2.5, salary: 6600, area: 1493 },
+      { code: 'UR', name: 'Uri', gdp: 58000, population: 37000, unemployment: 1.9, salary: 6200, area: 1077 },
+      { code: 'SZ', name: 'Schwyz', gdp: 78000, population: 162000, unemployment: 2.1, salary: 7200, area: 908 },
+      { code: 'OW', name: 'Obwalden', gdp: 61000, population: 38000, unemployment: 1.8, salary: 6300, area: 491 },
+      { code: 'NW', name: 'Nidwalden', gdp: 74000, population: 43000, unemployment: 1.7, salary: 6800, area: 276 },
+      { code: 'GL', name: 'Glarus', gdp: 62000, population: 41000, unemployment: 2.3, salary: 6400, area: 685 },
+      { code: 'ZG', name: 'Zug', gdp: 158000, population: 129000, unemployment: 2.0, salary: 8900, area: 239 },
+      { code: 'FR', name: 'Fribourg', gdp: 59000, population: 327000, unemployment: 3.5, salary: 6100, area: 1671 },
+      { code: 'SO', name: 'Solothurn', gdp: 64000, population: 279000, unemployment: 3.1, salary: 6500, area: 791 },
+      { code: 'BS', name: 'Basel-Stadt', gdp: 115000, population: 196000, unemployment: 3.8, salary: 8200, area: 37 },
+      { code: 'BL', name: 'Basel-Landschaft', gdp: 72000, population: 292000, unemployment: 3.2, salary: 7100, area: 518 },
+      { code: 'SH', name: 'Schaffhausen', gdp: 71000, population: 83000, unemployment: 2.9, salary: 6900, area: 298 },
+      { code: 'AR', name: 'Appenzell Ausserrhoden', gdp: 56000, population: 55000, unemployment: 2.4, salary: 6000, area: 243 },
+      { code: 'AI', name: 'Appenzell Innerrhoden', gdp: 54000, population: 16000, unemployment: 1.5, salary: 5900, area: 173 },
+      { code: 'SG', name: 'St. Gallen', gdp: 66000, population: 515000, unemployment: 2.7, salary: 6700, area: 2026 },
+      { code: 'GR', name: 'Graubünden', gdp: 63000, population: 200000, unemployment: 2.2, salary: 6400, area: 7105 },
+      { code: 'AG', name: 'Aargau', gdp: 69000, population: 695000, unemployment: 2.9, salary: 6800, area: 1404 },
+      { code: 'TG', name: 'Thurgau', gdp: 64000, population: 283000, unemployment: 2.6, salary: 6500, area: 991 },
+      { code: 'TI', name: 'Ticino', gdp: 67000, population: 351000, unemployment: 3.9, salary: 6200, area: 2812 },
+      { code: 'VD', name: 'Vaud', gdp: 74000, population: 815000, unemployment: 4.2, salary: 7000, area: 3212 },
+      { code: 'VS', name: 'Valais', gdp: 58000, population: 349000, unemployment: 3.3, salary: 5900, area: 5224 },
+      { code: 'NE', name: 'Neuchâtel', gdp: 65000, population: 177000, unemployment: 4.5, salary: 6400, area: 803 },
+      { code: 'GE', name: 'Genève', gdp: 102000, population: 508000, unemployment: 5.1, salary: 8100, area: 282 },
+      { code: 'JU', name: 'Jura', gdp: 55000, population: 74000, unemployment: 3.7, salary: 6000, area: 838 }
+    ];
 
-        // Get color based on GDP
-        function getColor(gdp) {
-            if (gdp >= 100000) return '#d73027';
-            if (gdp >= 80000) return '#fc8d59';
-            if (gdp >= 70000) return '#fee08b';
-            if (gdp >= 60000) return '#d9ef8b';
-            if (gdp >= 50000) return '#91cf60';
-            return '#1a9850';
-        }
+    // Sort by GDP descending
+    cantonData.sort((a, b) => b.gdp - a.gdp);
 
-        // Render canton list
-        function renderCantonList(filter = '') {
-            const listContainer = document.getElementById('cantonList');
-            const filteredCantons = cantonData.filter(canton => 
-                canton.name.toLowerCase().includes(filter.toLowerCase())
-            );
-            
-            listContainer.innerHTML = filteredCantons.map(canton => `
-                <div class="canton-item" data-code="${canton.code}" style="background: ${getColor(canton.gdp)}15">
-                    <div>
-                        <div class="canton-item-name">${canton.name}</div>
-                        <div class="canton-item-gdp">CHF ${canton.gdp.toLocaleString()}</div>
-                    </div>
-                    <div style="width: 30px; height: 30px; background: ${getColor(canton.gdp)}; border-radius: 50%;"></div>
-                </div>
-            `).join('');
+    // Color based on GDP
+    function getColor(gdp) {
+      if (gdp >= 100000) return '#d73027';
+      if (gdp >= 80000) return '#fc8d59';
+      if (gdp >= 70000) return '#fee08b';
+      if (gdp >= 60000) return '#d9ef8b';
+      if (gdp >= 50000) return '#91cf60';
+      return '#1a9850';
+    }
 
-            // Add click listeners
-            document.querySelectorAll('.canton-item').forEach(item => {
-                item.addEventListener('click', function() {
-                    const code = this.dataset.code;
-                    selectCanton(code);
-                });
-            });
-        }
+    // ---------- LIST ----------
+    function renderCantonList(filter = '') {
+      const listContainer = document.getElementById('cantonList');
+      const filteredCantons = cantonData.filter(canton =>
+        canton.name.toLowerCase().includes(filter.toLowerCase())
+      );
 
-        // Select and display canton details
-        function selectCanton(code) {
-            const canton = cantonData.find(c => c.code === code);
-            if (!canton) return;
+      listContainer.innerHTML = filteredCantons.map(canton => `
+        <div class="canton-item" data-code="${canton.code}" style="background: ${getColor(canton.gdp)}15">
+          <div>
+            <div class="canton-item-name">${canton.name}</div>
+            <div class="canton-item-gdp">CHF ${canton.gdp.toLocaleString()}</div>
+          </div>
+          <div style="width: 30px; height: 30px; background: ${getColor(canton.gdp)}; border-radius: 50%;"></div>
+        </div>
+      `).join('');
 
-            // Update selection
-            document.querySelectorAll('.canton-item').forEach(item => {
-                item.classList.remove('selected');
-            });
-            document.querySelector(`[data-code="${code}"]`).classList.add('selected');
+      document.querySelectorAll('.canton-item').forEach(item => {
+        item.addEventListener('click', function() {
+          selectCanton(this.dataset.code);
+        });
+      });
+    }
 
-            // Hide instruction, show detail
-            document.querySelector('.instruction').style.display = 'none';
-            const detailDiv = document.getElementById('cantonDetail');
-            detailDiv.classList.add('active');
+    // ---------- MAP ----------
+    // Swiss Maps Generator (Interactive Things) - TopoJSON cantons
+    // Docs: swiss-maps.interactivethings.io/api/v0 :contentReference[oaicite:1]{index=1}
+    const topoUrl = 'https://swiss-maps.interactivethings.io/api/v0?download=true&format=topojson&shapes=cantons&year=2022';
 
-            // Render details
-            const density = Math.round(canton.population / canton.area);
-            detailDiv.innerHTML = `
-                <div class="canton-name">${canton.name}</div>
-                <div class="stat-grid">
-                    <div class="stat-card">
-                        <div class="stat-label">GDP per Capita</div>
-                        <div class="stat-value">CHF ${canton.gdp.toLocaleString()}</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Population</div>
-                        <div class="stat-value">${canton.population.toLocaleString()}</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Unemployment</div>
-                        <div class="stat-value">${canton.unemployment}%</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Avg. Salary</div>
-                        <div class="stat-value">CHF ${canton.salary.toLocaleString()}</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Area</div>
-                        <div class="stat-value">${canton.area.toLocaleString()} km²</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Density</div>
-                        <div class="stat-value">${density} /km²</div>
-                    </div>
-                </div>
-            `;
-        }
+    let svg, g, path, featuresByCode = new Map();
 
-        // Search functionality
-        document.getElementById('searchBox').addEventListener('input', function(e) {
-            renderCantonList(e.target.value);
+    // Try hard to extract canton code from various TopoJSON property conventions
+    function featureToCantonCode(f) {
+      const props = f.properties || {};
+
+      const candidates = [
+        f.id,
+        props.abbr, props.ABBR, props.canton_abbr, props.CANTON_ABBR,
+        props.kurzel, props.KURZEL,
+        props.canton, props.CANTON,
+        props.name_short, props.NAME_SHORT
+      ].filter(Boolean).map(x => String(x).trim());
+
+      // Prefer 2-letter codes
+      for (const c of candidates) {
+        if (/^[A-Z]{2}$/.test(c)) return c;
+      }
+
+      // Fallback: match by name (works if TopoJSON has names but not codes)
+      const nameCandidates = [
+        props.name, props.NAME,
+        props.nom, props.NOM,
+        props.nome, props.NOME
+      ].filter(Boolean).map(x => String(x).trim().toLowerCase());
+
+      for (const nc of nameCandidates) {
+        const match = cantonData.find(cd => cd.name.toLowerCase() === nc);
+        if (match) return match.code;
+      }
+
+      return null;
+    }
+
+    async function renderSwissMap() {
+      const container = document.getElementById('swissMap');
+      container.innerHTML = '<div style="padding:8px;color:#888;font-size:0.95em;">Loading map…</div>';
+
+      const topo = await d3.json(topoUrl);
+
+      // Use the first object in the TopoJSON (robust across file naming)
+      const objectKey = Object.keys(topo.objects)[0];
+      const geo = topojson.feature(topo, topo.objects[objectKey]);
+
+      const width = Math.min(container.clientWidth, 900);
+      const height = Math.round(width * 0.62);
+
+      container.innerHTML = '';
+      svg = d3.select(container).append('svg')
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('role', 'img');
+
+      g = svg.append('g');
+
+      const projection = d3.geoMercator().fitSize([width, height], geo);
+      path = d3.geoPath(projection);
+
+      // Build featuresByCode map for syncing selection
+      featuresByCode.clear();
+      geo.features.forEach(f => {
+        const code = featureToCantonCode(f);
+        if (code) featuresByCode.set(code, f);
+      });
+
+      // Draw cantons
+      g.selectAll('path')
+        .data(geo.features)
+        .join('path')
+        .attr('d', path)
+        .attr('class', 'canton-shape')
+        .attr('data-code', d => featureToCantonCode(d) || '')
+        .attr('fill', d => {
+          const code = featureToCantonCode(d);
+          const c = cantonData.find(x => x.code === code);
+          return c ? getColor(c.gdp) : '#ddd';
+        })
+        .on('click', (event, d) => {
+          const code = featureToCantonCode(d);
+          if (code) selectCanton(code);
+        })
+        .append('title')
+        .text(d => {
+          const code = featureToCantonCode(d);
+          const c = cantonData.find(x => x.code === code);
+          return c ? `${c.name} — CHF ${c.gdp.toLocaleString()}` : 'Unknown canton';
         });
 
-        // Initialize
-        renderCantonList();
-        
-        // Auto-select Zürich
-        setTimeout(() => selectCanton('ZH'), 100);
-    </script>
+      // Optional outline: invisible (you can enable if you want a country border)
+      // svg.append('path').attr('d', path(geo)).attr('fill','none').attr('stroke','#999');
+
+      // Auto-select Zürich after map is ready
+      selectCanton('ZH');
+    }
+
+    function syncMapSelection(code) {
+      if (!svg) return;
+      svg.selectAll('.canton-shape').classed('selected', false);
+      svg.selectAll(`.canton-shape[data-code="${code}"]`).classed('selected', true);
+    }
+
+    // ---------- DETAILS ----------
+    function selectCanton(code) {
+      const canton = cantonData.find(c => c.code === code);
+      if (!canton) return;
+
+      // Update selection in list
+      document.querySelectorAll('.canton-item').forEach(item => item.classList.remove('selected'));
+      const selectedItem = document.querySelector(`.canton-item[data-code="${code}"]`);
+      if (selectedItem) selectedItem.classList.add('selected');
+
+      // Update selection in map
+      syncMapSelection(code);
+
+      // Hide instruction, show detail
+      document.querySelector('.instruction').style.display = 'none';
+      const detailDiv = document.getElementById('cantonDetail');
+      detailDiv.classList.add('active');
+
+      const density = Math.round(canton.population / canton.area);
+
+      detailDiv.innerHTML = `
+        <div class="canton-name">${canton.name}</div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">GDP per Capita</div>
+            <div class="stat-value">CHF ${canton.gdp.toLocaleString()}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Population</div>
+            <div class="stat-value">${canton.population.toLocaleString()}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unemployment</div>
+            <div class="stat-value">${canton.unemployment}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg. Salary</div>
+            <div class="stat-value">CHF ${canton.salary.toLocaleString()}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Area</div>
+            <div class="stat-value">${canton.area.toLocaleString()} km²</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Density</div>
+            <div class="stat-value">${density} /km²</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Search functionality (list)
+    document.getElementById('searchBox').addEventListener('input', function(e) {
+      renderCantonList(e.target.value);
+    });
+
+    // Initialize
+    renderCantonList();
+    renderSwissMap();
+
+    // Re-render map on resize (optional but nice)
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => renderSwissMap(), 200);
+    });
+  </script>
 </body>
 </html>
